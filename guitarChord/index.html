@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>MusicTheory 音楽理論ポータル</title>
+
+    <!-- 基準のパスを一番上のファイル直下に指定 -->
+    <base href="..">
+
+    <meta name="description" content="音楽に関する知識をまとめたポータルサイト">
+    <link rel="stylesheet" href="./css/main.css">
+    <script src="./js/main.js" type="module" defer></script>
+</head>
+<body>
+    <header class="globalNav"></header>
+    <main>
+        <h1>ギターコード</h1>
+        <p>ギターコードの押さえ方を検索</p>
+
+        <form name="radio-chord">
+            <input type="radio" name="radio-chord" id="radio-chordName" value="chordName" checked>
+                <label for="radio-chordName">コードネームを入力</label>
+            <input type="radio" name="radio-chord" id="radio-scale" value="scale">
+                <label for="radio-scale">スケールから探す</label>
+        </form>
+        
+        <hr style="margin: 10px 0;">
+
+        <!-- ラジオボタン依存の表示 -->
+        <div class="radio-chord" data-name="chordName">
+            <input type="text" placeholder="コードネームを入力">
+        </div>
+        <div class="radio-chord" data-name="scale" style="display: none;">
+            <input type="text">
+        </div>
+        <script>
+            const form = document.querySelector("form[name='radio-chord']");
+            const content = document.querySelectorAll("div[class='radio-chord']");
+            
+            content.forEach((div) => {
+                console.log(div.class);
+            });
+
+            form.addEventListener("click", (event) => {
+                content.forEach((div) => {
+                    if (div.dataset.name === event.target.value) {
+                        div.style.display = "block";
+                    } else {
+                        div.style.display = "none";
+                    }
+                });
+                
+            });
+        </script>
+    </main>
+</body>
+</html>
