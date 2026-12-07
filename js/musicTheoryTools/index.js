@@ -6,7 +6,7 @@ export const music = {
     Note, Scale, Chord,
 
     formatChordName: function(name){
-        formatted = name;
+        let formatted = name;
 
         // 名前前後の空白を消去
         formatted = formatted.trim();

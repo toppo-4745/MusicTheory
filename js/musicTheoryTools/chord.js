@@ -20,12 +20,12 @@ export class Chord {
         "13": 21, "#13": 22, "b13": 20
     };
 
-    constructor(root, type, tension) {
+    constructor(root, type, tension = []) {
         if (!(type in Chord.CHORD_TYPES)) {
             throw new Error("invalid chord type.");
         }
-        if ((typeof tension) !== (typeof [])) {
-            throw new Error("argument \"tension\" should be List.");
+        if (!Array.isArray(tension)) {
+            throw new Error("argument \"tension\" must be List.");
         }
         if (!tension.every((e) => e in Chord.TENSION)) {
             throw new Error("invalid tension.");

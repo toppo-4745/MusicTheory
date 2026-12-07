@@ -1,53 +1,63 @@
 export class Note {
-    static NOTE_TO_SEMITONE = {
-        C: 0,  "C#": 1,  "Cb": 11,
-        D: 2,  "D#": 3,  "Db": 1,
-        E: 4,  "E#": 5,  "Eb": 3,
-        F: 5,  "F#": 6,  "Fb": 4,
-        G: 7,  "G#": 8,  "Gb": 6,
-        A: 9,  "A#": 10, "Ab": 8,
-        B: 11, "B#": 0,  "Bb": 10
-    };
+    static NATURAL_TO_SEMITONE = Object.freeze({
+        C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11
+    });
 
-    static SEMITONE_TO_NOTE = [
+    static SEMITONE_TO_NOTE = Object.freeze([
         "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"
-    ];
+    ]);
 
-    static getPitchFromChordName(name) {
-        if ((typeof name) !== (typeof "")) {
-            throw new Error("argument should be a string of note name.");
+    // 0~11 に正規化（負の数にも対応）
+    static mod12(n) {
+        return ((n % 12) + 12) % 12;
+    }
+
+    // 音名を幹音と臨時記号の数に分解する（"Bb" → { letter: "B", offset: -1 }）
+    static parseNoteName(name) {
+        if (typeof name !== "string") {
+            throw new Error(`note name must be a string: ${name}`);
         }
-        // name can have 2 or more accidentals.
-        if (!(name.at(0) in Note.NOTE_TO_SEMITONE && /^(#*|b*)$/.test(name.slice(1, -1)))) {
-            throw new Error("invalid note name.");
-        }
-
-        let pitch = Note.NOTE_TO_SEMITONE[name.at(0)];
-        let accidental = name.slice(1, -1);
-
-        if (/^#+$/.test(accidental)) {
-            pitch = (pitch + accidental.match(/#/g).length) % 12;
-        } else if (/^b+$/.test(accidental)) {
-            pitch = (pitch - accidental.match(/b/g).length) % 12;
+        const match = /^([A-G])(#{0,2}|b{0,2})$/.exec(name);
+        if (!match) {
+            throw new Error(`invalid note name: "${name}"`);
         }
 
-        return pitch;
+        const [, letter, accidental] = match;
+        const offset = accidental.startsWith("#") ? accidental.length : -accidental.length;
+
+        return { letter, offset };
+    }
+
+    static getPitchFromNoteName(name) {
+        const { letter, offset } = Note.parseNoteName(name);
+        return Note.mod12(Note.NATURAL_TO_SEMITONE[letter] + offset);
+    }
+
+    static getNoteNameFromPitch(pitch, preferSharp = true) {
+        pitch = Note.mod12(pitch);
+        let noteName = Note.SEMITONE_TO_NOTE[pitch];
+
+        if (!preferSharp && noteName.endsWith("#")) {
+            const root = Note.SEMITONE_TO_NOTE[Note.mod12(pitch + 1)];
+            noteName = root + "b";
+        }
+
+        return noteName;
     }
 
     constructor(note) {
         // note: String (e.g. "C")
-        if ((typeof note) === (typeof "")) {
-            if (!(note.at(0) in Note.NOTE_TO_SEMITONE && /^(#*|b*)$/.test(note.slice(1, -1)))) {
-                throw new Error("invalid note name.");
-            }
-
-            this.pitch = Note.NOTE_TO_SEMITONE[note];
+        if (typeof note === "string") {
+            this.pitch = Note.getPitchFromNoteName(note);
             this.name = note;
 
         // note: Number (e.g. 5)
-        } else if ((typeof note) === (typeof 0)) {
-            this.pitch = note % 12;
-            this.name = Note.SEMITONE_TO_NOTE[this.pitch];
+        } else if (typeof note === "number") {
+            if (!Number.isInteger(note)) {
+                throw new Error(`pitch must be an integer: ${note}`);
+            }
+            this.pitch = Note.mod12(note);
+            this.name = Note.getNoteNameFromPitch(this.pitch);
 
         // note: Note class
         } else if (note instanceof Note) {
@@ -55,12 +65,40 @@ export class Note {
             this.name = note.name;
 
         } else {
-            throw new Error("invalid note.");
+            throw new Error(`invalid note: ${note}`);
         }
+
+        ({letter: this.letter, offset: this.offset} = Note.parseNoteName(this.name));
     }
 
-    transpose(n) {
-        this.pitch = (this.pitch + n) % 12;
-        this.name = Note.SEMITONE_TO_NOTE[this.pitch];
+    // n 半音移調した新しい Note を返す
+    // keepLetter: true なら幹音を保ち臨時記号で調整（"D".transpose(-2, true) → "Dbb"）
+    // false なら # / b 表記は元の音の表記とそろえる
+    transpose(n, keepLetter = false) {
+        if (!Number.isInteger(n)) {
+            throw new Error(`semitones must be an integer: ${n}`);
+        }
+        if (n === 0) {
+            return new Note(this);
+        }
+
+        // keepLeterがtrueでも、臨時記号が3個以上になる場合は通常の表記にフォールバック
+        if (keepLetter && Math.abs(this.offset + n) <= 2) {
+            const newOffset = this.offset + n;
+            const accidental = newOffset >= 0 ? "#".repeat(newOffset) : "b".repeat(-newOffset);
+
+            return new Note(this.letter + accidental);
+        }
+
+        const preferSharp = this.offset !== 0 ? this.offset > 0 : n > 0;
+        return new Note(Note.getNoteNameFromPitch(this.pitch + n, preferSharp));
+    }
+
+    equals(other, strict = false) {
+        if (!strict) {
+            return this.pitch === new Note(other).pitch;
+        } else {
+            return this.name === new Note(other).name;
+        }
     }
 }
