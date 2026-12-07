@@ -1,7 +1,7 @@
 import { music } from "./musicTheoryTools/index.js";
 
-// js/main.js の 1 つ上 = サイトのルート (MusicTheory/)
-const root = new URL("../", import.meta.url);
+// assets/js/main.js の 2 つ上 = サイトのルート (MusicTheory/)
+const root = new URL("../../", import.meta.url);
 const path = (p) => new URL(p, root).href;
 
 // ヘッダー（グローバルナビゲーション）を生成
