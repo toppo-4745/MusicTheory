@@ -12,7 +12,22 @@
 <body>
     <header class="globalNav"></header>
     <main>
-        あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ<br>あ
+        <script type="module">
+            import { music } from "./assets/js/music-theory-tools/index.js"
+
+            const test = document.getElementById("test");
+
+            const testNote = new music.Note("C");
+
+            test.innerHTML = `
+            Note.name = ${testNote.name}<br>
+            Note.pitch = ${testNote.pitch}<br><br>
+            Note.getNoteFromInterval = ${testNote.getNoteFromInterval("dim7").name}
+            `;
+
+        </script>
+
+        <p id="test"></p>
     </main>
 </body>
 </html>

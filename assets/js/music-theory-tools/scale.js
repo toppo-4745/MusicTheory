@@ -1,30 +1,31 @@
 import { Note } from "./note.js";
+import { deepFreeze } from "../tools/tools.js";
 
 export class Scale {
-    static SCALE_TYPES = Object.freeze({
-        major: [0, 2, 4, 5, 7, 9, 11],
-        naturalMinor: [0, 2, 3, 5, 7, 8, 10],
-        harmonicMinor: [0, 2, 3, 5, 7, 8, 11],
-        melodicMinor: [0, 2, 3, 5, 7, 9, 11],
+    static SCALE_TYPES = deepFreeze({
+        major:         ["I", "II",  "III", "IV", "V",  "VI",  "VII"],
+        naturalMinor:  ["I", "II", "bIII", "IV", "V", "bVI", "bVII"],
+        harmonicMinor: ["I", "II", "bIII", "IV", "V", "bVI",  "VII"],
+        melodicMinor:  ["I", "II", "bIII", "IV", "V",  "VI",  "VII"],
 
         // Mode
-        ionian: [0, 2, 4, 5, 7, 9, 11],
-        dorian: [0, 2, 3, 5, 7, 9, 10],
-        phrygian: [0, 1, 3, 5, 7, 8, 10],
-        lydian: [0, 2, 4, 6, 7, 9, 11],
-        mixolydian: [0, 2, 4, 5, 7, 9, 10],
-        aeolian: [0, 2, 3, 5, 7, 8, 10],
-        locrian: [0, 1, 3, 5, 6, 8, 10]
+        ionian:     ["I",  "II",  "III",  "IV",  "V",  "VI",  "VII"],
+        dorian:     ["I",  "II", "bIII",  "IV",  "V",  "VI", "bVII"],
+        phrygian:   ["I", "bII", "bIII",  "IV",  "V", "bVI", "bVII"],
+        lydian:     ["I",  "II",  "III", "#VI",  "V",  "VI",  "VII"],
+        mixolydian: ["I",  "II",  "III",  "VI",  "V",  "VI", "bVII"],
+        aeolian:    ["I",  "II", "bIII",  "IV",  "V", "bVI", "bVII"],
+        locrian:    ["I", "bII", "bIII",  "IV", "bV", "bVI", "bVII"]
     });
 
-    static DEGREE = Object.freeze({
-        I  : 0,  "#I"  : 1,  "bI"  : 11,
-        II : 2,  "#II" : 3,  "bII" : 1,
-        III: 4,  "#III": 5,  "bIII": 3,
-        IV : 5,  "#IV" : 6,  "bIV" : 4,
-        V  : 7,  "#V"  : 8,  "bV"  : 6,
-        VI : 9,  "#VI" : 10, "bVI" : 8,
-        VII: 11, "#VII": 0,  "bVII": 10
+    static DEGREE_TO_INTERVAL = Object.freeze({
+        I  : "P1", "#I"  : "aug1", "bI"  : "dim1",
+        II : "M2", "#II" : "aug2", "bII" : "m2",
+        III: "M3", "#III": "aug3", "bIII": "m3",
+        IV : "P4", "#IV" : "aug4", "bIV" : "dim4",
+        V  : "P5", "#V"  : "aug5", "bV"  : "dim5",
+        VI : "M6", "#VI" : "aug6", "bVI" : "m6",
+        VII: "M7", "#VII": "aug7", "bVII": "m7"
     });
 
     static RELATION = Object.freeze([
@@ -35,30 +36,27 @@ export class Scale {
         if (!(type in Scale.SCALE_TYPES)) {
             throw new Error(`invalid scale type: ${type}`);
         }
-        const rootNote = new Note(root);
 
+        const rootNote = new Note(root);
         if (Math.abs(rootNote.offset) <= 1) {
             this.root = new Note(rootNote);
         } else {
             this.root = new Note(Note.getNoteNameFromPitch(rootNote.pitch, rootNote.offset > 0));
         }
         this.type = type;
+        this.name = this.root.name + this.type;
     }
 
     transpose(n) {
         return new Scale(this.root.transpose(n), this.type);
     }
 
-    getScaleName() {
-        return this.root.name + this.type;
-    }
-
     getNoteFromDegree(degree) {
-        if (!(degree in Scale.DEGREE)) {
+        if (!(degree in Scale.DEGREE_TO_INTERVAL)) {
             throw new Error("invalid degree.");
         }
 
-        return new Note(this.root.pitch + Scale.DEGREE[degree]);
+        return this.root.getNoteFromInterval(Scale.DEGREE_TO_INTERVAL[degree]);
     }
 
     getRelatedKey(relation) {

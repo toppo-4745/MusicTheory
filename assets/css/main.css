@@ -2,7 +2,7 @@
 
 
 :root {
-    --main-color: #ffa231;
+    --main-color: #38385f;
     --light-gray-color: rgb(214, 214, 214);
 }
 
@@ -15,8 +15,10 @@
 /* body */
 body {
     background-color: #ffffff;
-    font-family: "Noto Sans JP", sans-serif;
+
+    font-family: "Arial", "Noto Sans JP", sans-serif, serif;
     font-weight: 500;
+    color: var(--main-color);
 }
 
 /* a */
@@ -85,6 +87,7 @@ strong {
 .globalNavMenu li {
     margin: 0 20px;
     white-space: nowrap;
+    text-box-trim: trim-both;
 }
 
 /* main */
@@ -117,21 +120,38 @@ input[type="radio"]:checked + label {
     font-weight: bold;
 }
 
-/* input text */
-input[type="text"] {
-    width: 100%;
-    border: 1.5px solid lightgray;
-    border-radius: 6px;
-    padding: 10px 15px;
-    outline: none;
+/* search form */
+form.search {
+    padding: 5px 15px;
+    width: fit-content;
+    border-radius: 1000px;
+    box-shadow: 0 0 5px lightgray;
 
-    font-size: 20px;
-    color: gray;
-    font-weight: bold;
+    display: flex;
+    align-items: center;
+
 }
-input[type="text"]::placeholder {
-    color: lightgray;
+form.search input[type="text"] {
+    border: none;
+    outline: none;
+    padding: 0.1em 0px;
+    width: 10em;
+
+    background-color: rgba(0, 0, 0, 0);
+    font-size: 1.2em;
 }
+/* form.search input + label::before {
+    content: "";
+    display: block;
+    width: 2px;
+    height: 30px;
+    border-radius: 1px;
+
+    background-color: lightgray;
+}
+form.search input.input-note {
+    max-width: 2em;
+} */
 
 /* cards */
 .cards {
@@ -159,4 +179,18 @@ input[type="text"]::placeholder {
 }
 .card:hover {
     transform: scale(1.03);
+}
+
+section.analysis {
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 10px;
+    box-shadow: 0 0 5px lightgray;
+}
+section.analysis section {
+    margin-left: 20px;
+}
+
+summary {
+    cursor: pointer;
 }

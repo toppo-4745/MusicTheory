@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>MusicTheory 音楽理論ポータル</title>
+
+    <meta name="description" content="音楽に関する知識をまとめたポータルサイト">
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <script src="../assets/js/main.js" type="module"></script>
+    <script src="../assets/js/pages/chord-analysis.js" defer></script>
+</head>
+<body>
+    <header class="globalNav"></header>
+    <main>
+        <h1>コード分析</h1>
+
+        <form name="search-chord" class="search">
+            <img src="../assets/img/button/search.svg" alt="search" class="icon search-button" style="height: 1em; width: auto; margin-right: 0.3em;">
+            <label for="chord-name"></label>
+                <input id="chord-name" type="text" name="chord-name" placeholder="CM7">
+        </form>
+
+        <hr style="margin: 10px 0px;">
+
+        <p>分析結果：</p>
+        <section class="analysis">
+            <h1 class="chord-name" style="margin-bottom: 10px;">CM7</h1>
+
+            <details open>
+                <summary>構成音</summary>
+                <p>C  E  G  B</p>
+            </details>
+        </section>
+
+    </main>
+</body>
+</html>
