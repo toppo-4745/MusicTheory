@@ -1,4 +1,5 @@
 import { assertInteger } from "../tools/tools.js";
+import { Interval } from "./interval.js";
 
 export class Note {
     static NATURAL = Object.freeze([
@@ -13,24 +14,10 @@ export class Note {
         "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"
     ]);
 
-    static INTERVAL = Object.freeze({
-        dim1: 11, P1: 0, aug1: 1,
-        dim2: 0, m2: 1, M2: 2, aug2: 3,
-        dim3: 2, m3: 3, M3: 4, aug3: 5,
-        dim4: 4, P4: 5, aug4: 6,
-        dim5: 6, P5: 7, aug5: 8,
-        dim6: 7, m6: 8, M6: 9, aug6: 10,
-        dim7: 9, m7: 10, M7: 11, aug7: 0,
-        dim8: 11, P8: 0, aug8: 1,
-        dim9: 0, m9: 1, M9: 2, aug9: 3,
-        dim11: 4, P11: 5, aug11: 6,
-        dim13: 7, m13: 8, M13: 9, aug13: 10
-    });
-
     static MAX_ACCIDENTAL = 2;
 
-    static #NOTE_NAME_RE = new RegExp(
-        `^([A-G])(#{0,${Note.MAX_ACCIDENTAL}}|b{0,${Note.MAX_ACCIDENTAL}})$`
+    static NOTE_NAME_RE = new RegExp(
+        `(?<note>(?<letter>[A-G])(?<accidental>#{1,${Note.MAX_ACCIDENTAL}}|b{1,${Note.MAX_ACCIDENTAL}}|))`
     );
 
     // 0~11 に正規化（負の数にも対応）
@@ -44,12 +31,12 @@ export class Note {
         if (typeof name !== "string") {
             throw new TypeError(`note name must be a string: ${name}`);
         }
-        const match = Note.#NOTE_NAME_RE.exec(name);
+        const match = new RegExp(`^${Note.NOTE_NAME_RE.source}$`).exec(name);
         if (!match) {
             throw new Error(`invalid note name: "${name}"`);
         }
 
-        const [, letter, accidental] = match;
+        const { letter, accidental } = match.groups;
         const offset = accidental.startsWith("#") ? accidental.length : -accidental.length;
 
         return { letter, offset };
@@ -86,12 +73,17 @@ export class Note {
     constructor(note) {
         let name;
 
-        if (typeof note === "string") name = note;
-        else if (typeof note === "number") name = Note.getNoteNameFromPitch(this.pitch);
-        else if (note instanceof Note) name = note.name;
-        else if (note !== null && typeof note === "object") name = Note.generateNoteName(note.letter, note.offset);
-
-        else throw new TypeError(`invalid note: ${note}`);
+        if (typeof note === "string") {
+            name = note;
+        } else if (typeof note === "number") {
+            name = Note.getNoteNameFromPitch(note);
+        } else if (note instanceof Note) {
+            name = note.name;
+        }else if (note !== null && typeof note === "object") {
+            name = Note.generateNoteName(note.letter, note.offset);
+        }else {
+            throw new TypeError(`invalid note: ${note}`);
+        }
 
         const { letter, offset } = Note.parseNoteName(name);
         this.name = name;
@@ -128,27 +120,47 @@ export class Note {
         }
     }
 
-    getNoteFromInterval(interval) {
-        if (!Note.INTERVAL.hasOwnProperty(interval)) {
-            throw new Error(`invalid interval: ${interval}`);
+    getNoteFromInterval(interval, strict = false) {
+        const intervalObject = new Interval(interval);
+
+        // まずインターバルに合わせて臨時記号を除いた音名を計算（例：D#のM3 -> Dから2つ進める -> F）
+        const letterIndex = (Note.NATURAL.indexOf(this.letter) + intervalObject.number - 1) % Note.NATURAL.length;
+        const targetNote = new Note(Note.NATURAL[letterIndex]);
+
+        // 臨時記号のずれを計算．ずれは -6 ~ +5 に正規化する（例：Cのdim1 -> -1で"Cb"）
+        const diff = intervalObject.semitone - (targetNote.pitch - this.pitch);
+        const offset = Note.mod12(diff + 6) - 6;
+
+        return targetNote.transpose(offset, strict);
+    }
+
+    getIntervalFromNote(note, strict = false, preferTension = false) {
+        const target = new Note(note);
+        const semitone = Note.mod12(target.pitch - this.pitch);
+
+        function selectInterval(intervalArr, preferTension) {
+            if (preferTension) {
+                return intervalArr.filter(interval => interval.number >= 9)[0] ?? intervalArr[0];
+            } else {
+                return intervalArr.filter(interval => interval.number < 9)[0] ?? intervalArr[0];
+            }
         }
 
-        function stepNaturalLetter(letter, step) {
-            // step: unsigned int
-            const current = Note.NATURAL.indexOf(letter);
-            const wholeLength = Note.NATURAL.length;
-
-            return Note.NATURAL[(current + step) % wholeLength];
-        }
-        function shiftedMod12(n) {
-            return Note.mod12(n + 6) - 6;
+        // 幹音の並びの差から度数を求める（例：B -> C は2度）
+        let number;
+        if (strict) {
+            const length = Note.NATURAL.length;
+            const diff = Note.NATURAL.indexOf(target.letter) - Note.NATURAL.indexOf(this.letter);
+            number = (diff + length) % length + 1;
         }
 
-        const intervalIndex = Number(interval.replace(/[^0-9]/g, ""));
+        const options = { ignoreOctave: true };
+        const matches = Interval.getAllIntervalFromSemitone(semitone, {...options, number});
+        if (matches.length > 0) {
+            return selectInterval(matches, preferTension)
+        };
 
-        const targetLetter = stepNaturalLetter(this.letter, intervalIndex - 1);
-        const targetOffset = shiftedMod12(Note.INTERVAL[interval] - (Note.NATURAL_TO_SEMITONE[targetLetter] - this.pitch));
-
-        return new Note({ letter: targetLetter, offset: targetOffset });
+        // 表にない度数（例：C -> Cb）は、度数を問わずに選びなおす
+        return selectInterval(Interval.getAllIntervalFromSemitone(semitone, options), preferTension);
     }
 }

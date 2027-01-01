@@ -17,12 +17,19 @@
 
             const test = document.getElementById("test");
 
-            const testNote = new music.Note("C");
+            const testNote = new music.Note("C#");
+            const testNote2 = new music.Note("C");
+
+            const { root, suffix, extraTension } = music.Chord.parseChordName("Cm7(-5, 13)add9");
 
             test.innerHTML = `
             Note.name = ${testNote.name}<br>
+            Note.letter = ${testNote.letter}<br>
             Note.pitch = ${testNote.pitch}<br><br>
-            Note.getNoteFromInterval = ${testNote.getNoteFromInterval("dim7").name}
+            Note.getNoteFromInterval = ${testNote.getNoteFromInterval("dim7").name}<br><br>
+            Chord.CHORD_TYPES.major[1] = ${music.Chord.CHORD_TYPES["major"][1].prefix}<br><br>
+            Chord.parseChordName("Cm9(13)") = ${root}, ${suffix}, ${extraTension};<br><br>
+            testNote.getIntervalFromNote(testNote2) = ${testNote.getIntervalFromNote(testNote2).name}
             `;
 
         </script>

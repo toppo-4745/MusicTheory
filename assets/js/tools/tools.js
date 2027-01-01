@@ -62,3 +62,7 @@ export function assertInteger(value, name) {
         throw new TypeError(`${name} must be an integer: ${value}`);
     }
 }
+
+export function mod12(n) {
+    return ((n % 12) + 12) % 12;
+}

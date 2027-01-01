@@ -1,5 +1,6 @@
 import { Note } from "./note.js";
 import { deepFreeze } from "../tools/tools.js";
+import { Interval } from "./interval.js";
 
 export class Scale {
     static SCALE_TYPES = deepFreeze({
@@ -12,13 +13,13 @@ export class Scale {
         ionian:     ["I",  "II",  "III",  "IV",  "V",  "VI",  "VII"],
         dorian:     ["I",  "II", "bIII",  "IV",  "V",  "VI", "bVII"],
         phrygian:   ["I", "bII", "bIII",  "IV",  "V", "bVI", "bVII"],
-        lydian:     ["I",  "II",  "III", "#VI",  "V",  "VI",  "VII"],
-        mixolydian: ["I",  "II",  "III",  "VI",  "V",  "VI", "bVII"],
+        lydian:     ["I",  "II",  "III", "#IV",  "V",  "VI",  "VII"],
+        mixolydian: ["I",  "II",  "III",  "IV",  "V",  "VI", "bVII"],
         aeolian:    ["I",  "II", "bIII",  "IV",  "V", "bVI", "bVII"],
         locrian:    ["I", "bII", "bIII",  "IV", "bV", "bVI", "bVII"]
     });
 
-    static DEGREE_TO_INTERVAL = Object.freeze({
+    static DEGREE_TO_INTERVAL = Object.freeze(Interval.intervalData({
         I  : "P1", "#I"  : "aug1", "bI"  : "dim1",
         II : "M2", "#II" : "aug2", "bII" : "m2",
         III: "M3", "#III": "aug3", "bIII": "m3",
@@ -26,7 +27,7 @@ export class Scale {
         V  : "P5", "#V"  : "aug5", "bV"  : "dim5",
         VI : "M6", "#VI" : "aug6", "bVI" : "m6",
         VII: "M7", "#VII": "aug7", "bVII": "m7"
-    });
+    }));
 
     static RELATION = Object.freeze([
         "parallel", "relative", "dominant", "subdominant"
@@ -56,7 +57,8 @@ export class Scale {
             throw new Error("invalid degree.");
         }
 
-        return this.root.getNoteFromInterval(Scale.DEGREE_TO_INTERVAL[degree]);
+        const interval = Scale.DEGREE_TO_INTERVAL[degree]
+        return this.root.getNoteFromInterval(interval);
     }
 
     getRelatedKey(relation) {
