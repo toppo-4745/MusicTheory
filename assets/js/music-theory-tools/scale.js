@@ -58,7 +58,7 @@ export class Scale {
         }
 
         const interval = Scale.DEGREE_TO_INTERVAL[degree]
-        return this.root.getNoteFromInterval(interval);
+        return this.root.getNoteFromInterval(interval, true);
     }
 
     getRelatedKey(relation) {
